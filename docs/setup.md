@@ -1,6 +1,6 @@
 ## Setup
 
-This document covers the provisioning, hardening and configuration of the VPS and Cowrie honeypot
+This document covers the provisioning, hardening and configuration of the VPS and Cowrie honeypot.
 
 ## Hosting decision
 
@@ -54,7 +54,6 @@ The system packages were updated before installing Cowrie or other project softw
 
 ![Confirmed SSH access on the new admin port](../screenshots/successful_ssh_access_from_admin.png)
 
-
 ## Installing Cowrie
 
 I ran Cowrie using the `cowrie/cowrie` Docker image rather than installing it directly on the host. Docker keeps the honeypot process seperate from the host's normal services. It also allows the log, configuration and fake filesystem directories to be mounted from the host, so the data remains available if the container is recreated.
@@ -96,7 +95,8 @@ The hostname, kernel information returned by uname and SSh identification banner
 
 ![Hostname after customisation](../screenshots/improved_honeypot_name_ssh-gateway02.png)
 
-**Changing the reported network address**
+## Changing the reported network address
+
 By default, commands such as `ifconfig` and `ip a` reported the actual internal Docker address. A 172.17.x.x address is commonly associated with Docker's default bridge network and can make the container environment more obvious.
 
 I changed`internet_facing_ip` in `cowrie.cfg`, under `[honeypot]` and set it to a private address that fitted the fake system's configuration. This changes the address that Cowrie reports to an attacker, it does not change the VPS's network configuration.
@@ -105,7 +105,8 @@ I changed`internet_facing_ip` in `cowrie.cfg`, under `[honeypot]` and set it to 
 
 ![ifconfig showing the corrected, non-Docker address](../screenshots/ifconfig_eth0_result.png)
 
-**Login behaviour** 
+## Login behaviour
+
 Cowrie's default login behaviour accepts almost any username or password, which is useful for initial testing, but makes the system appear less convincing as a representation of a poorly secured server.
 
 I replaced the default login database with a curated `userdb.txt` file. It allows only a small selection of deliberately weak credentials and rejects selected fingerprinting probes and other credentials.
@@ -114,7 +115,8 @@ This gives the honeypot a more controlled and realistic login policy while still
 
 ![userdb.txt: curated credentials, deny-by-default](../screenshots/cowrie-config_hardening_credentials_for_probes.png)
 
-**Filesystem details** 
+## Filesystem details
+
 I used Cowrie's `contents_path` mechanism to override selected files in its fake filesystem, these changes included:
 - A more plausible .bashrc.
 - An `/etc/os-release` file consistent with the Debian 12 system identity.
@@ -124,16 +126,11 @@ I used Cowrie's `contents_path` mechanism to override selected files in its fake
 
 One issue that took some investigation was that an override placed at `/etc/os-release` did not take effect; In Cowrie's bundled filesystem that path is a symlink to `/usr/lib/os-release`. Cowrie's override matching does not follow the symlink, so I had to place the override a tthe target path instead.
 
-
 ## Log and download storage
 
-Cowrie's logs are stored on the host through the DOcker volume mount. Its `logtype = rotating` configuration handles log rotation, which prevents the active JSON log from growing indefinitely.
+Cowrie's logs are stored on the host through the DOcker volume mount. Its `logtype = rotating` configuration handles log rotation, which prevents the active JSON log from growing indefinitely. I also mounted a host directory for downloaded files, seperate from the fake filesystem: Cowrie emulates shell commands, but it can also retrieve files requested through supported download commands and save them for samples analysis.
 
-I also mounted a host directory for downloaded files, seperate from the fake filesystem: Cowrie emulates shell commands, but it can also retrieve files requested through supported download commands and save them for samples analysis.
-
-The download directory is mounted ao captured files persist across container recreation. A 10 MB per-file limit was configured to reduce the risk of large downloads the consuming the VPS's storage.
-
-The directory permissions must allow the Cowrie process inside the container to write to the mounted host directory. A permissions mismatch initially prevented captures from captures being saved, I corrected the ownership and permissions and restarted the container.
+The download directory is mounted ao captured files persist across container recreation. A 10 MB per-file limit was configured to reduce the risk of large downloads the consuming the VPS's storage. The directory permissions must allow the Cowrie process inside the container to write to the mounted host directory. A permissions mismatch initially prevented captures from captures being saved, I corrected the ownership and permissions and restarted the container.
 
 ## Log analysis
 
