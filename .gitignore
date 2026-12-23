@@ -1,0 +1,13 @@
+# Never commit real credentials, keys, or your own identifying info
+*.pem
+*.key
+id_rsa*
+.env
+.cowrie_my_ip
+hashes-only.txt
+vt-results.txt
+cowrie-downloads-hashes.txt
+
+# OS/editor noise
+.DS_Store
+*.swp
