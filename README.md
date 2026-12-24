@@ -43,6 +43,4 @@ My own test-connection IP is read from a local file and redacted from the report
 
 ## Current status
 
-The honeypot is live and collecting traffic. The first recorded 24-hour period contained 136 sessions, followed by a much busier 7,316 sessions the following day. Later activity included post-login commands and captured files associated with Mirai-family and related IoT malware.
-
-These results are observations from this honeypot over the recorded period only.
+I have completed this project but the honeypot remains active.
