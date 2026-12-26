@@ -1,17 +1,30 @@
 # homelab-honeypot
 
-This is an internet-facing SSH and Telnet honeypot built to observe the traffic that reaches an exposed server on the internet. The project covers VPS provisioning and hardening, configuring Cowrie to appear and behave more like a plausible Linux system, collecting malware-download data and analysing the activity seen by the honeypot.
+This is an internet-facing SSH and Telnet honeypot built to observe the traffic that reaches an exposed server on the internet. This project covers VPS provisioning and hardening, configuring Cowrie to appear and behave more like a plausible Linux system, collecting malware-download data and analysing the activity seen by the honeypot.
 
 ## What it does
 
 - Runs [Cowrie](https://github.com/cowrie/cowrie) in Docker on an Oracle Cloud Always Free VPS.
-- Exposes SSH on port 22 and Telnet on port 23, while keeping VPS administration on a seperate 2222 SSH port.
-- Uses a customised hostname, system information, SSH banner, login behaviour and filesystem contents to present a more consistent fake Linux system.
+- Exposes SSH on port 22 and Telnet on port 23, with VPS administration moved to port 2222.
+- Uses a customised hostname, system information, SSH banner, login behaviour and filesystem contents to present as a more consistent fake Linux system.
 - Records connection attempts, login attempts, commands and download activity in JSON logs.
 - Captures files downloaded through the honeypot for offline identification and analysis.
 - Uses a Bash script and jq to summarise activity in the Cowrie logs.
 
 The honeypot is deliberately hosted outside my home network. It does not require port forwarding through my home router, and its traffic and collected malware samples remain separate from my other home-lab services (https://github.com/Meadow-Hughes/homelab-network-security), stored on the VPS.
+
+
+## Observation results
+
+During the seven-day observation period, the honeypot recorded a total of:
+
+- 21,922 sessions.
+- 971 unique source IP addresses.
+- 9,672 download events.
+- 213 unique captured file hashes.
+
+See [docs/findings-log.md](docs/findings-log.md)
+for the analysis and findings.
 
 
 ## Why build it?
